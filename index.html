@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=64">
+<link rel="stylesheet" href="assets/site.css?v=65">
 <script>
   /* theme before paint: ?theme=dark|light, else saved choice, else system */
   (function () {
@@ -32,7 +32,7 @@
   /* Freshness check: GitHub Pages lets browsers reuse a page for 10 minutes. version.txt is
      fetched uncached; if it differs from this page's build, reload once from the network. */
   (function () {
-    var BUILD = '2026-11-29-203944';
+    var BUILD = '2026-11-29-204616';
     try {
       fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
         v = (v || '').trim(); if (!v || v === BUILD) return;
@@ -127,8 +127,8 @@
 </header>
 
 <div class="news rv" aria-label="Recent">
-  <div><time datetime="2026-10">Oct 2026</time><p>Debye-temperature paper under major revision at <i>Materials Today Physics</i>.</p></div>
-  <div><time datetime="2025-10">Oct 2025</time><p>Began M.S. (Research) at USM on nonlocal quantum plasmonics.</p></div>
+  <div><time datetime="2026-11">Nov 2026</time><p>Debye-temperature paper accepted in <i>Materials Today Physics</i>.</p></div>
+  <div><time datetime="2025-11">Nov 2025</time><p>Began M.S. (Research) at USM on nonlocal quantum plasmonics.</p></div>
   <div><time datetime="2025-04">Apr 2025</time><p>Project researcher at IIT Kanpur, lattice dynamics and explainable ML.</p></div>
   <div><time datetime="2024-06">Jun 2024</time><p>Stacking-fault paper published in <i>Physical Review B</i>.</p></div>
 </div>
@@ -162,7 +162,7 @@
   <div class="sec-head"><p class="kicker"><b>01</b> &nbsp;About me</p></div>
   <div class="about">
     <figure class="card portrait rv" style="margin:0">
-      <div class="ph"><img src="img/portrait.webp?v=64" alt="Shaswat Pathak in a lab coat on the USM campus" width="720" height="960" loading="lazy"></div>
+      <div class="ph"><img src="img/portrait.webp?v=65" alt="Shaswat Pathak in a lab coat on the USM campus" width="720" height="960" loading="lazy"></div>
       <figcaption><b>Shaswat Pathak (SVI)</b>Universiti Sains Malaysia, Penang</figcaption>
     </figure>
     <div class="rv">
@@ -194,7 +194,7 @@
           <td data-l="Institution"><div class="inst"><img src="img/logo_usm.webp" alt="Universiti Sains Malaysia seal" width="40" height="40" loading="lazy"><div><b>Universiti Sains Malaysia</b><span>School of Physics · Penang, Malaysia</span></div></div></td>
           <td data-l="Field of study">Theoretical &amp; Computational Physics<br><span class="muted">Specialisation: condensed matter</span></td>
           <td data-l="Mode / performance"><span class="pill">Research mode</span><span class="pill">Coursework completed</span></td>
-          <td data-l="Duration"><span class="when">Oct 2025 – present</span></td>
+          <td data-l="Duration"><span class="when">Nov 2025 – present</span></td>
         </tr>
         <tr>
           <td colspan="5" style="padding-top:0"><span class="muted" style="font-size:13.5px"><b style="color:var(--ink-2);font-weight:600">Thesis:</b> Physics-informed neural networks for inverse retrieval of nonlocal parameters in quantum plasmonic nanostructures · <b style="color:var(--ink-2);font-weight:600">Supervisor:</b> Prof. Yoon Tiem Leong</span></td>
@@ -307,7 +307,7 @@
     </div>
     <p class="next"><b>Next:</b> from Θ<sub>D</sub> to T<sub>c</sub>, connecting these lattice descriptors to superconducting transition temperatures with explainable ML (manuscript in preparation).</p>
     <div class="proj-foot">
-      <div class="res"><a href="https://github.com/Shaswat-qm-researcher/pisr-phonon-genesis" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg>Code</a><span>Paper under revision</span></div>
+      <div class="res"><a href="https://github.com/Shaswat-qm-researcher/pisr-phonon-genesis" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg>Code</a><span>Paper accepted in <i>Materials Today Physics</i></span></div>
       <div class="thumbs"><span class="lbl">From the paper</span>
         <button type="button" data-lb="img/debye_sisso.webp" data-cap="SISSO workflow for the Debye temperature: feature construction, sure-independence screening, ℓ0-constrained regression; parity on Materials Project (training) and AFLOW (testing)."><img src="img/thumbs/debye_sisso.webp" alt="Paper figure: SISSO workflow" loading="lazy" width="180" height="116"></button>
         <button type="button" data-lb="img/debye_phonon.webp" data-cap="First-principles checks of screened compounds: phonon dispersions, lattice thermal conductivity, its logarithmic decomposition, and heat capacity up to 1000 K."><img src="img/thumbs/debye_phonon.webp" alt="Paper figure: phonon calculations" loading="lazy" width="180" height="116"></button>
@@ -435,9 +435,9 @@
   <ol class="card pubs rv" data-pubs>
     <li class="pub" data-c="phys">
       <div class="yr">2026</div>
-      <div><div class="t">Explainable learning of Debye temperature for physics-guided materials discovery<span class="badge rev">Under revision</span></div>
+      <div><div class="t">Explainable learning of Debye temperature for physics-guided materials discovery<span class="badge acc">Accepted</span></div>
         <div class="au"><b>S. Pathak</b>, V. Dwivedi, A. Linda, S. Bhowmick</div>
-        <div class="ve"><i>Materials Today Physics</i>, major revision (2026)</div>
+        <div class="ve"><i>Materials Today Physics</i>, accepted (2026)</div>
         <div class="lk"><a href="#r-debye">Research summary</a><a href="https://github.com/Shaswat-qm-researcher/pisr-phonon-genesis" target="_blank" rel="noopener">Code</a></div></div>
     </li>
     <li class="pub" data-c="phys">
@@ -638,9 +638,9 @@
   /* ---- site settings: paste a public link to your CV PDF here ---- */
   window.SITE = { cv: "cv/Shaswat_Pathak_CV.pdf" };
 </script>
-<script src="assets/site.js?v=64" defer></script>
-<script src="assets/mol-data.js?v=64" defer></script>
-<script src="assets/debye-data.js?v=64" defer></script>
-<script src="assets/viz.js?v=64" defer></script>
+<script src="assets/site.js?v=65" defer></script>
+<script src="assets/mol-data.js?v=65" defer></script>
+<script src="assets/debye-data.js?v=65" defer></script>
+<script src="assets/viz.js?v=65" defer></script>
 </body>
 </html>

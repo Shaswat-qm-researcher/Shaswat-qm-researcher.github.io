@@ -581,3 +581,8 @@ footer { align-items: center; }
   :root:not([data-theme="light"]) .seek { background: #3a2224; border-color: #5c3135; }
   :root:not([data-theme="light"]) .seek svg { stroke: #f08a7e; }
 }
+
+/* "Accepted" publication badge */
+.badge.acc { background: #e2f2e7; color: #1d7a3c; }
+[data-theme="dark"] .badge.acc { background: #1d3527; color: #7fd69a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge.acc { background: #1d3527; color: #7fd69a; } }
