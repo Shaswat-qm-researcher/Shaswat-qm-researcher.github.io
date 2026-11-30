@@ -214,7 +214,7 @@
      hbar*gamma = 0.165 eV, eps_inf = 1, vacuum) at the local resonance. */
   function Plasmon(cv) {
     var root = cv.closest('.viz'), rIn = root.querySelector('[data-r]'), rOut = root.querySelector('[data-ro]');
-    var oE = root.querySelector('[data-e]'), oL = root.querySelector('[data-l]'), oD = root.querySelector('[data-de]'), play = root.querySelector('[data-play]');
+    var oE = root.querySelector('[data-e]'), oL = root.querySelector('[data-l]'), oD = root.querySelector('[data-de]'), play = root.querySelector('[data-play]'), oP = root.querySelector('[data-pk]');
     var self = { el: cv, visible: false }, playing = !RM, R = 6, map = null, tStart = performance.now() / 1000;
     var WP = 3.3, G = 0.165, EL = WP / Math.sqrt(3);
     // complex Drude permittivity at the local resonance, and alpha' = (eps-1)/(eps+2)
@@ -224,6 +224,10 @@
     var aR = (nr * dr + ni * di) / dd, aI = (ni * dr - nr * di) / dd;       // alpha'
     var inR = 3 * dr / dd, inI = -3 * di / dd;                              // 3/(eps+2)
     function dE(r) { return (384.17 / r + 4.91) / 1000; }
+    // hydrodynamic / local extinction at resonance (Q_ext), from my BEM runs (grid 1444), R = 1..15 nm;
+    // the linewidth stays 0.165 eV in both models, so only the height changes
+    var PKR = [0.8529, 0.9158, 0.9431, 0.9571, 0.9656, 0.9712, 0.9755, 0.9786, 0.9808, 0.9828, 0.9846, 0.9858, 0.9870, 0.9880, 0.9890];
+    function pk(r) { var x = Math.min(Math.max(r, 1), 15) - 1, i = Math.min(Math.floor(x), 13), f = x - i; return PKR[i] * (1 - f) + PKR[i + 1] * f; }
     var PEAK = Math.pow(1 + 2 * aR, 2) + Math.pow(2 * aI, 2);              // |E/E0|^2 at the poles
     function buildMap() {
       var n = 140, L = 1.9, img = new ImageData(n, n), d = img.data;
@@ -300,12 +304,12 @@
       (narrow ? [750, 650, 550] : [750, 650, 550, 500]).forEach(function (lam) { var xx = X(1239.84 / lam); c.strokeStyle = P.line; c.beginPath(); c.moveTo(xx, py0); c.lineTo(xx, py0 - 4); c.stroke(); text(c, lam + '', xx, py0 - 8, P.faint, MONO_S, 'center'); });
       if (narrow) text(c, 'λ (nm)', px0 - 6, py0 - 8, P.faint, MONO_S, 'right'); else text(c, 'λ (nm)', px1, py0 - 8, P.faint, MONO_S, 'right');
       c.save(); c.translate(px0 - 14, (py0 + py1) / 2); c.rotate(-Math.PI / 2); text(c, 'extinction (norm.)', 0, 0, P.muted, MONO_S, 'center'); c.restore();
-      var ENL = EL + dE(R), lor = function (E, E0) { var z = (E - E0) / (G / 2); return 1 / (1 + z * z); };
+      var ENL = EL + dE(R), HK = pk(R), lor = function (E, E0) { var z = (E - E0) / (G / 2); return 1 / (1 + z * z); };
       // filled hydrodynamic
       c.beginPath(); c.moveTo(X(e0), Y(0));
-      for (var k = 0; k <= 240; k++) { var E = e0 + (e1 - e0) * k / 240; c.lineTo(X(E), Y(lor(E, ENL))); }
+      for (var k = 0; k <= 240; k++) { var E = e0 + (e1 - e0) * k / 240; c.lineTo(X(E), Y(HK * lor(E, ENL))); }
       c.lineTo(X(e1), Y(0)); c.closePath(); c.fillStyle = rgba(P.accent, 0.12); c.fill();
-      c.beginPath(); for (k = 0; k <= 240; k++) { E = e0 + (e1 - e0) * k / 240; var yy = Y(lor(E, ENL)); k ? c.lineTo(X(E), yy) : c.moveTo(X(E), yy); }
+      c.beginPath(); for (k = 0; k <= 240; k++) { E = e0 + (e1 - e0) * k / 240; var yy = Y(HK * lor(E, ENL)); k ? c.lineTo(X(E), yy) : c.moveTo(X(E), yy); }
       c.strokeStyle = P.accent; c.lineWidth = 2; c.stroke();
       c.beginPath(); for (k = 0; k <= 240; k++) { E = e0 + (e1 - e0) * k / 240; yy = Y(lor(E, EL)); k ? c.lineTo(X(E), yy) : c.moveTo(X(E), yy); }
       c.setLineDash([5, 4]); c.strokeStyle = P.ink2; c.lineWidth = 1.5; c.stroke(); c.setLineDash([]);
@@ -348,7 +352,7 @@
       text(c, '1/R (nm⁻¹)', ix + iw, iy + ih + 14, P.faint, MONO_S, 'right'); text(c, 'ΔE ∝ 1/R', ix + 6, iy + 9, P.faint, MONO_S);
       c.save(); c.translate(ix - 10, iy + ih / 2); c.rotate(-Math.PI / 2); text(c, 'ΔE (meV)', 0, 0, P.faint, MONO_S, 'center'); c.restore();
       }
-      rOut.textContent = R.toFixed(1) + ' nm'; oE.textContent = ENL.toFixed(3) + ' eV'; oL.textContent = Math.round(1239.84 / ENL) + ' nm'; oD.textContent = Math.round(dE(R) * 1000) + ' meV';
+      rOut.textContent = R.toFixed(1) + ' nm'; oE.textContent = ENL.toFixed(3) + ' eV'; oL.textContent = Math.round(1239.84 / ENL) + ' nm'; oD.textContent = Math.round(dE(R) * 1000) + ' meV'; if (oP) oP.textContent = '−' + Math.round((1 - pk(R)) * 100) + ' %';
     };
     rIn.addEventListener('input', function () { playing = false; play.textContent = 'Play'; play.setAttribute('aria-pressed', 'false'); R = parseFloat(rIn.value); self.draw(); });
     play.addEventListener('click', function () {
