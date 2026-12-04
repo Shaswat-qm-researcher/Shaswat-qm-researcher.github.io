@@ -859,7 +859,7 @@
   function PCA(cv) {
     var root = cv.closest('.viz'), segM = root.querySelector('[data-pmode]'), segR = root.querySelector('[data-preg]'), replay = root.querySelector('[data-replay]');
     var legend = root.querySelector('[data-plegend]'), tip = root.querySelector('[data-ptip]'), count = root.querySelector('[data-pcount]');
-    var self = { el: cv, visible: false }, D = null, loading = false, mode = 't', reg = 'all', fam = -1, prog = RM ? 1 : 0, t0 = null, hover = -1, field = null;
+    var self = { el: cv, visible: false }, D = null, loading = false, mode = 'f', reg = 'all', fam = -1, prog = RM ? 1 : 0, t0 = null, hover = -1, field = null;
     var XR = [-8.5, 18], YR = [-4.3, 4.9], GXR = [-1, 6], GYR = [-1.5, 3.4], LSC = 4, L0 = Math.log10(17), L1 = Math.log10(2300);
     var LBL = { SM: 'G_{VRH}', YM: 'E', VPA: 'V_{atom}', D: 'ρ', DT: 'Θ_D' };
     function prep(Pd) {
