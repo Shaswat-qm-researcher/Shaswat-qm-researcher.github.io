@@ -981,7 +981,10 @@
         D.marks.forEach(function (k) {
           if (!shown(k)) return;
           var px = PX(k), py = PY(k), isC = D.f[k] === 'C', lbl = isC ? 'C (allotropes)' : D.f[k].replace(/(\d+)/g, '_{$1}');
-          c.save(); c.shadowColor = P.surface; c.shadowBlur = 4; text(c, lbl, isC ? px - 6 : px + 6, py - 6, P.ink, '600 11.5px Inter, sans-serif', isC ? 'right' : 'left'); c.restore();
+          var MF = '600 11.5px Inter, sans-serif', tx = isC ? px - 6 : px + 6; c.font = MF;   // pill behind the name so region outlines never cut through it
+          var mw = c.measureText(lbl.replace(/[_{}]/g, '')).width, bx = isC ? tx - mw - 4 : tx - 4;
+          c.fillStyle = rgba(P.surface, 0.88); roundRect(c, bx, py - 18, mw + 8, 17, 5); c.fill();
+          text(c, lbl, tx, py - 6, P.ink, MF, isC ? 'right' : 'left');
         });
       }
       if (e > 0.6) {                                        // loadings (biplot arrows, scaled x4)
