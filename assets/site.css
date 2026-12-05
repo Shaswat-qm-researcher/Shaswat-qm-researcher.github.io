@@ -605,3 +605,7 @@ footer { align-items: center; }
   .mtl li:last-child::after { display: none; }
   .mtl li:last-child { padding-bottom: 0; }
 }
+
+/* nanotube card: element legend sits inside the bottom View row */
+.viz .lgd { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.viz .ctl [hidden] { display: none !important; }
