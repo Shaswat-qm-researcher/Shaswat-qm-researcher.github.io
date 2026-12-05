@@ -798,7 +798,10 @@
       text(c, 'Ribavirin', dx / nn, Math.max(16, top - 14), P.warm, MONO, 'center');
       // 5 Å scale bar
       var sbx = 20, sby = H - 18; c.strokeStyle = P.ink2; c.lineWidth = 2; c.beginPath(); c.moveTo(sbx, sby); c.lineTo(sbx + 5 * sc, sby); c.stroke(); text(c, '5 Å', sbx + 5 * sc + 8, sby + 4, P.ink2, MONO_S);
-      text(c, 'nanotube axis ↔', W - 20, H - 14, P.faint, MONO_S, 'right');
+      var ax1 = W - 20, ax0 = ax1 - 46, ay = H - 18, ah = 6; c.strokeStyle = P.muted; c.fillStyle = P.muted; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(ax0 + 3, ay); c.lineTo(ax1 - 3, ay); c.stroke();
+      [[ax0, 1], [ax1, -1]].forEach(function (a) { c.beginPath(); c.moveTo(a[0], ay); c.lineTo(a[0] + a[1] * ah * 1.5, ay - ah * 0.8); c.lineTo(a[0] + a[1] * ah * 1.5, ay + ah * 0.8); c.closePath(); c.fill(); });
+      text(c, 'nanotube axis', ax0 - 10, ay + 4, P.muted, MONO_S, 'right');
     };
     var drag = null;
     cv.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY, th, ph]; cv.setPointerCapture(e.pointerId); holdUntil = performance.now() + 1e9; cv.style.cursor = 'grabbing'; });
@@ -855,6 +858,7 @@
     [4.4, 3.0, 4.0, 1.9, -0.08, 'Late-transition and f-block\nmetal complexes', 11.9, 2.6, '#2f3fd0'],
     [10.3, -2.7, 7.9, 1.25, 0.02, 'Early-transition beryllides,\nborides, carbides, nitrides', 13.9, -1.05, '#a020c8']
   ];
+  var HOVER = window.matchMedia ? matchMedia('(hover: hover)').matches : true;
   var MARK = ['Cs', 'Rb', 'K', 'Na', 'Li', 'Xe', 'Kr', 'Ar', 'Os', 'Ir', 'Pt', 'Au', 'Hg', 'U', 'WC', 'TiB2', 'ReOs3', 'VN', 'C'];
   function PCA(cv) {
     var root = cv.closest('.viz'), segM = root.querySelector('[data-pmode]'), segR = root.querySelector('[data-preg]'), replay = root.querySelector('[data-replay]');
@@ -927,7 +931,7 @@
     self.draw = function () {
       var f = fit(cv, function (w) { return w < 560 ? 440 : clamp(w * 0.56, 380, 540); }), c = f.c, W = f.w, H = f.h;
       c.clearRect(0, 0, W, H);
-      var x0 = 52, x1 = W - 20, y0 = 20, y1 = H - 44;
+      var x0 = 52, x1 = W - 20, y0 = 40, y1 = H - 44;
       if (!D) { text(c, loading ? 'loading 11,509 materials…' : 'the data load when this figure is on screen', (x0 + x1) / 2, (y0 + y1) / 2, P.muted, MONO, 'center'); return; }
       var e = ease(prog);
       var mxF = function (v, r) { return x0 + (v - r[0]) / (r[1] - r[0]) * (x1 - x0); }, myF = function (v, r) { return y1 - (v - r[0]) / (r[1] - r[0]) * (y1 - y0); };
@@ -980,11 +984,12 @@
         });
         D.marks.forEach(function (k) {
           if (!shown(k)) return;
-          var px = PX(k), py = PY(k), isC = D.f[k] === 'C', lbl = isC ? 'C (allotropes)' : D.f[k].replace(/(\d+)/g, '_{$1}');
-          var MF = '600 11.5px Inter, sans-serif', tx = isC ? px - 6 : px + 6; c.font = MF;   // pill behind the name so region outlines never cut through it
-          var mw = c.measureText(lbl.replace(/[_{}]/g, '')).width, bx = isC ? tx - mw - 4 : tx - 4;
-          c.fillStyle = rgba(P.surface, 0.88); roundRect(c, bx, py - 18, mw + 8, 17, 5); c.fill();
-          text(c, lbl, tx, py - 6, P.ink, MF, isC ? 'right' : 'left');
+          var px = PX(k), py = PY(k), isC = D.f[k] === 'C', lft = isC, up = D.f[k] === 'Os', lbl = isC ? 'C (allotropes)' : D.f[k].replace(/(\d+)/g, '_{$1}');
+          var MF = '600 11.5px Inter, sans-serif', tx = lft ? px - 6 : px + 6; c.font = MF;   // pill behind the name so region outlines never cut through it
+          var mw = c.measureText(lbl.replace(/[_{}]/g, '')).width, bx = lft ? tx - mw - 4 : tx - 4, by = py - 18;
+          if (up) { tx = px; bx = px - mw / 2 - 4; by = py + 5; }       // Os sits on top of ReOs3: put its name below the point
+          c.fillStyle = rgba(P.surface, 0.88); roundRect(c, bx, by, mw + 8, 17, 5); c.fill();
+          text(c, lbl, tx, by + 12, P.ink, MF, up ? 'center' : lft ? 'right' : 'left');
         });
       }
       if (e > 0.6) {                                        // loadings (biplot arrows, scaled x4)
@@ -1015,6 +1020,9 @@
       for (q = -4; q <= 4; q += 2) text(c, q + '', x0 - 8, myF(q, YR) + 4, P.muted, MONO_S, 'right');
       text(c, 'PC1 (' + D.ev[0].toFixed(1) + '% of variance)', (x0 + x1) / 2, y1 + 32, P.muted, MONO_S, 'center');
       c.save(); c.translate(x0 - 36, (y0 + y1) / 2); c.rotate(-Math.PI / 2); text(c, 'PC2 (' + D.ev[1].toFixed(1) + '%)', 0, 0, P.muted, MONO_S, 'center'); c.restore();
+      var HINT = (HOVER ? 'Hover over' : 'Tap') + ' a symbol to see the compound and its Θ_D';   // usage hint, above the plot, top right
+      if (x1 - x0 < 420) HINT = (HOVER ? 'Hover over' : 'Tap') + ' a symbol: compound and Θ_D';
+      text(c, HINT, x1, 24, P.muted, MONO_S, 'right');
       c.globalAlpha = 1 - e;
       if (e < 1) { text(c, 'standardised G_{VRH}', (x0 + x1) / 2, y1 + 32, P.muted, MONO_S, 'center'); c.save(); c.translate(x0 - 36, (y0 + y1) / 2); c.rotate(-Math.PI / 2); text(c, 'standardised ρ', 0, 0, P.muted, MONO_S, 'center'); c.restore(); }
       c.globalAlpha = 1;
