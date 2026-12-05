@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=78">
+<link rel="stylesheet" href="assets/site.css?v=79">
 <script>
   /* theme before paint: ?theme=dark|light, else saved choice, else system */
   (function () {
@@ -32,7 +32,7 @@
   /* Freshness check: GitHub Pages lets browsers reuse a page for 10 minutes. version.txt is
      fetched uncached; if it differs from this page's build, reload once from the network. */
   (function () {
-    var BUILD = '2026-12-05-070608';
+    var BUILD = '2026-12-05-071106';
     try {
       fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
         v = (v || '').trim(); if (!v || v === BUILD) return;
@@ -122,7 +122,7 @@
   <figure class="card stage" style="margin:0">
     <canvas id="hero-viz" aria-label="Live simulation: acoustic phonons travelling through a two-dimensional crystal. Click to excite a wave packet."></canvas>
     <span class="live">Live simulation</span>
-    <figcaption class="tag"><span><b>Phonons in a 2D crystal</b><br>longitudinal + transverse acoustic modes</span><span>click to excite a wave packet</span></figcaption>
+    <figcaption class="tag"><b>Phonons in a 2D crystal</b><span class="why">Phonons, the quantised vibrations of atoms, carry heat and sound through solids. Their Einstein–Debye quantum statistics set how much heat a material can hold.</span><span class="hint">LA + TA acoustic modes · click to excite a wave packet</span></figcaption>
   </figure>
 </header>
 
@@ -164,7 +164,7 @@
   <div class="sec-head"><p class="kicker"><b>01</b> &nbsp;About me</p></div>
   <div class="about">
     <figure class="card portrait rv" style="margin:0">
-      <div class="ph"><img src="img/portrait.webp?v=78" alt="Shaswat Pathak in a lab coat on the USM campus" width="720" height="960" loading="lazy"></div>
+      <div class="ph"><img src="img/portrait.webp?v=79" alt="Shaswat Pathak in a lab coat on the USM campus" width="720" height="960" loading="lazy"></div>
       <figcaption><b>Shaswat Pathak (SVI)</b>Universiti Sains Malaysia, Penang</figcaption>
     </figure>
     <div class="rv">
@@ -649,9 +649,9 @@
   /* ---- site settings: paste a public link to your CV PDF here ---- */
   window.SITE = { cv: "cv/Shaswat_Pathak_CV.pdf" };
 </script>
-<script src="assets/site.js?v=78" defer></script>
-<script src="assets/mol-data.js?v=78" defer></script>
-<script src="assets/debye-data.js?v=78" defer></script>
-<script src="assets/viz.js?v=78" defer></script>
+<script src="assets/site.js?v=79" defer></script>
+<script src="assets/mol-data.js?v=79" defer></script>
+<script src="assets/debye-data.js?v=79" defer></script>
+<script src="assets/viz.js?v=79" defer></script>
 </body>
 </html>

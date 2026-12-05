@@ -622,3 +622,14 @@ footer { align-items: center; }
   .flow li { grid-template-columns: 26px 1fr; }
   .flow li span { grid-column: 2; }
 }
+
+/* hero caption: title, plain-language line, then the interaction hint */
+.stage .tag { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; left: 0; right: 0; bottom: 0; padding: 40px 16px 14px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--surface) 88%, transparent) 38%, var(--surface)); }
+.stage .tag .why { font: 400 13px/1.5 var(--sans); color: var(--ink-2); max-width: 46ch; }
+.stage .tag .hint { font-size: 11px; color: var(--muted); }
+@media (max-width: 560px) {
+  .stage { aspect-ratio: 1 / 1.05; }
+  .stage .tag { padding: 32px 14px 12px; }
+  .stage .tag .why { font-size: 12.5px; }
+}
