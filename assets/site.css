@@ -615,7 +615,7 @@ footer { align-items: center; }
 .proj-sub h4 { font-size: clamp(21px, 2.2vw, 24px); }
 .flow { list-style: none; counter-reset: fl; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; max-width: 820px; }
 .flow li { counter-increment: fl; display: grid; grid-template-columns: 26px 150px 1fr; gap: 0 10px; align-items: baseline; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
-.flow li::before { content: counter(fl, decimal-leading-zero); font: 500 11.5px var(--mono); color: var(--accent); }
+.flow li::before { content: counter(fl, upper-roman); font: 500 11.5px var(--mono); color: var(--accent); }
 .flow b { font-weight: 600; color: var(--ink); }
 @media (max-width: 760px) {
   .proj-sub { padding: 28px 20px 0; }
@@ -633,3 +633,4 @@ footer { align-items: center; }
   .stage .tag { padding: 32px 14px 12px; }
   .stage .tag .why { font-size: 12.5px; }
 }
+.flow em { font-style: normal; font-weight: 600; color: var(--accent); }
