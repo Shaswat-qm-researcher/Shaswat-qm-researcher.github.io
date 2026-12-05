@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=76">
+<link rel="stylesheet" href="assets/site.css?v=77">
 <script>
   /* theme before paint: ?theme=dark|light, else saved choice, else system */
   (function () {
@@ -32,7 +32,7 @@
   /* Freshness check: GitHub Pages lets browsers reuse a page for 10 minutes. version.txt is
      fetched uncached; if it differs from this page's build, reload once from the network. */
   (function () {
-    var BUILD = '2026-12-05-065923';
+    var BUILD = '2026-12-05-070354';
     try {
       fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
         v = (v || '').trim(); if (!v || v === BUILD) return;
@@ -164,7 +164,7 @@
   <div class="sec-head"><p class="kicker"><b>01</b> &nbsp;About me</p></div>
   <div class="about">
     <figure class="card portrait rv" style="margin:0">
-      <div class="ph"><img src="img/portrait.webp?v=76" alt="Shaswat Pathak in a lab coat on the USM campus" width="720" height="960" loading="lazy"></div>
+      <div class="ph"><img src="img/portrait.webp?v=77" alt="Shaswat Pathak in a lab coat on the USM campus" width="720" height="960" loading="lazy"></div>
       <figcaption><b>Shaswat Pathak (SVI)</b>Universiti Sains Malaysia, Penang</figcaption>
     </figure>
     <div class="rv">
@@ -281,6 +281,16 @@
         <label>ρ <input type="range" min="0.5" max="23" step="0.01" data-k="rho" aria-label="Density in grams per cubic centimetre"><output data-o="rho"></output></label>
       </div>
       <p class="cap"><b>Live figure.</b> The SISSO law Θ<sub>D</sub> = 150.054 · V<sub>atom</sub><sup>−1/3</sup> ρ<sup>−1/2</sup> (G<sub>VRH</sub> + E) / E<sup>1/2</sup> − 0.691 (K, with Å³/atom, g cm⁻³, GPa). Presets are compounds from the OQMD screen with their first-principles (phonopy) values. The curve is the Debye heat capacity this Θ<sub>D</sub> implies; the dots are the phonopy heat capacity of the same compound from my DFT calculations. <b>Phonon DOS</b> compares my DFT phonon density of states (by element) with the Debye model g(ν) ∝ ν² up to ν<sub>D</sub> = k<sub>B</sub>Θ<sub>D</sub>/h.</p>
+    </div>
+    <div class="proj-sub">
+      <h4>From learned law to predicting materials</h4>
+      <ol class="flow">
+        <li><b>Critical regimes</b><span>Which descriptors dominate Θ<sub>D</sub>, and which can tune it, below 350 K and above 1000 K.</span></li>
+        <li><b>PCA</b><span>Uncovers materials trends and the chemical families that reach a targeted Θ<sub>D</sub> (figure below).</span></li>
+        <li><b>Threshold analysis</b><span>Descriptor values at which materials cross into each regime.</span></li>
+        <li><b>Design rules</b><span>Physical rules formulated from the explainable-ML trends.</span></li>
+        <li><b>OQMD search</b><span>Uncharacterised compounds in the Open Quantum Materials Database screened for thermodynamically stable, high-Θ<sub>D</sub> materials, whose lattice vibrations stay in the quantum regime (T &lt; Θ<sub>D</sub>) up to high temperatures.</span></li>
+      </ol>
     </div>
     <div class="viz pca">
       <canvas id="viz-pca" aria-label="Interactive principal-component map of 11,509 materials coloured by Debye temperature or chemical family"></canvas>
@@ -639,9 +649,9 @@
   /* ---- site settings: paste a public link to your CV PDF here ---- */
   window.SITE = { cv: "cv/Shaswat_Pathak_CV.pdf" };
 </script>
-<script src="assets/site.js?v=76" defer></script>
-<script src="assets/mol-data.js?v=76" defer></script>
-<script src="assets/debye-data.js?v=76" defer></script>
-<script src="assets/viz.js?v=76" defer></script>
+<script src="assets/site.js?v=77" defer></script>
+<script src="assets/mol-data.js?v=77" defer></script>
+<script src="assets/debye-data.js?v=77" defer></script>
+<script src="assets/viz.js?v=77" defer></script>
 </body>
 </html>
