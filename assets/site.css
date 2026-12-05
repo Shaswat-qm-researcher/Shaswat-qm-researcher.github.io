@@ -634,3 +634,7 @@ footer { align-items: center; }
   .stage .tag .why { font-size: 12.5px; }
 }
 .flow em { font-style: normal; font-weight: 600; color: var(--accent); }
+/* hero: interaction hint as a watermark over the crystal */
+.stage .wm { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none;
+  font: 600 12.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); opacity: .55; padding: 4px 10px; border-radius: 6px; background: color-mix(in srgb, var(--surface) 55%, transparent); text-shadow: 0 0 4px var(--surface), 0 0 1px var(--surface); }
+@media (max-width: 560px) { .stage .wm { font-size: 10.5px; letter-spacing: .1em; top: 44%; } }
