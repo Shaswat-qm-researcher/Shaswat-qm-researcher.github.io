@@ -275,7 +275,7 @@
       // incident light, schematic and at a fixed size (lambda ~ 600 nm >> 2R, not to scale). E up (amp > 0) pushes the
       // electrons down and leaves + charge on top, in phase with the surface charge drawn below
       var phase = TAU * 0.55 * tt, amp = Math.cos(phase), ELC = 'rgba(107,74,12,0.9)', PHC = '#4da8ff', PHD = '#123a8c';
-      var LW = s * 0.95, AW = s * 0.17, AB = AW * 0.95, wx0 = mx + 12, wx1 = mx + s - 12, KW = TAU / LW, BRED = '#c62828';
+      var LW = s * 0.75, AW = s * 0.17, AB = AW * 0.95, wx0 = mx + 12, wx1 = mx + s - 12, KW = TAU / LW, BRED = '#c62828';
       function WY(x) { return cy - AW * Math.cos(phase - KW * (x - cx)); }
       // magnetic field H: in phase with E and along k x E = +z (out of the screen). Drawn in oblique projection (z at 45 deg,
       // down-left); the faint blue and red planes make the two fields read as perpendicular
@@ -316,7 +316,7 @@
         g.addColorStop(0, 'rgba(255,226,140,0.9)'); g.addColorStop(0.45, 'rgba(255,214,110,0.4)'); g.addColorStop(1, 'rgba(255,214,110,0)');
         c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.5, 0, TAU); c.fill();
         var b = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
-        b.addColorStop(0, '#e0ac45'); b.addColorStop(0.5, '#a8721a'); b.addColorStop(1, '#73490c');
+        b.addColorStop(0, '#f6d27a'); b.addColorStop(0.5, '#d39a36'); b.addColorStop(1, '#a8741f');
         c.fillStyle = b; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
         c.fillStyle = 'rgba(255,240,200,0.85)'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.38, r * 0.26, 0, TAU); c.fill();
       }
