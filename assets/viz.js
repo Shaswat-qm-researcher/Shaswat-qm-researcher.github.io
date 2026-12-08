@@ -275,16 +275,23 @@
       // incident light, schematic and at a fixed size (lambda ~ 600 nm >> 2R, not to scale). E up (amp > 0) pushes the
       // electrons down and leaves + charge on top, in phase with the surface charge drawn below
       var phase = TAU * 0.55 * tt, amp = Math.cos(phase), ELC = 'rgba(107,74,12,0.9)', PHC = '#4da8ff', PHD = '#123a8c';
-      var LW = s * 0.95, AW = s * 0.17, wx0 = mx + 10, wx1 = mx + s - 10, KW = TAU / LW, BRED = '#e0464a';
+      var LW = s * 0.95, AW = s * 0.17, AB = AW * 0.95, wx0 = mx + AB * 0.707 + 12, wx1 = mx + s - AB * 0.707 - 12, KW = TAU / LW, BRED = '#c62828';
       function WY(x) { return cy - AW * Math.cos(phase - KW * (x - cx)); }
-      // magnetic field: in phase with E and along k x E = +z (out of the screen), drawn obliquely down-left
-      var DZX = -0.828, DZY = 0.561, AB = AW * 0.8;
+      // magnetic field H: in phase with E and along k x E = +z (out of the screen). Drawn in oblique projection (z at 45 deg,
+      // down-left); the faint blue and red planes make the two fields read as perpendicular
+      var DZX = -0.707, DZY = 0.707;
       function BZ(x) { return AB * Math.cos(phase - KW * (x - cx)); }
       function wave(al) {
-        c.strokeStyle = rgba(BRED, 0.24 * al); c.lineWidth = 1; c.setLineDash([2, 3]);
+        c.fillStyle = rgba(BRED, 0.07 * al); c.beginPath();                           // H plane (x-z), a parallelogram
+        c.moveTo(wx0 + AB * DZX, cy + AB * DZY); c.lineTo(wx1 + AB * DZX, cy + AB * DZY); c.lineTo(wx1 - AB * DZX, cy - AB * DZY); c.lineTo(wx0 - AB * DZX, cy - AB * DZY); c.closePath(); c.fill();
+        c.strokeStyle = rgba(BRED, 0.3 * al); c.lineWidth = 1; c.stroke();
+        c.fillStyle = rgba(P.accent, 0.06 * al); c.fillRect(wx0, cy - AW, wx1 - wx0, 2 * AW);   // E plane (x-y)
+        c.strokeStyle = rgba(P.accent, 0.28 * al); c.strokeRect(wx0, cy - AW, wx1 - wx0, 2 * AW);
+        c.strokeStyle = rgba(P.ink2, 0.35 * al); c.beginPath(); c.moveTo(wx0, cy); c.lineTo(wx1, cy); c.stroke();   // propagation axis
+        c.strokeStyle = rgba(BRED, 0.62 * al); c.lineWidth = 1.1; c.setLineDash([2.5, 2.5]);
         for (var bx = wx0 + 6; bx < wx1; bx += 11) { var bz = BZ(bx); c.beginPath(); c.moveTo(bx, cy); c.lineTo(bx + bz * DZX, cy + bz * DZY); c.stroke(); }
         c.setLineDash([]);
-        c.strokeStyle = rgba(BRED, 0.75 * al); c.lineWidth = 1.5; c.beginPath();
+        c.strokeStyle = rgba(BRED, 0.95 * al); c.lineWidth = 1.8; c.beginPath();
         for (bx = wx0; bx <= wx1; bx += 2) { bz = BZ(bx); if (bx === wx0) c.moveTo(bx + bz * DZX, cy + bz * DZY); else c.lineTo(bx + bz * DZX, cy + bz * DZY); }
         c.stroke();
         c.strokeStyle = rgba(P.accent, 0.26 * al); c.lineWidth = 1; c.setLineDash([2, 3]);   // E-field vectors along the ray
@@ -303,12 +310,12 @@
       }
       function electron(x, y, r) {
         var g = c.createRadialGradient(x, y, r * 0.5, x, y, r * 2.5);
-        g.addColorStop(0, 'rgba(120,76,6,0.8)'); g.addColorStop(0.45, 'rgba(120,76,6,0.35)'); g.addColorStop(1, 'rgba(120,76,6,0)');
+        g.addColorStop(0, 'rgba(255,226,140,0.9)'); g.addColorStop(0.45, 'rgba(255,214,110,0.4)'); g.addColorStop(1, 'rgba(255,214,110,0)');
         c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.5, 0, TAU); c.fill();
         var b = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
-        b.addColorStop(0, '#fff6d2'); b.addColorStop(0.55, '#f2c95a'); b.addColorStop(1, '#a8700f');
+        b.addColorStop(0, '#b98420'); b.addColorStop(0.5, '#6e4708'); b.addColorStop(1, '#3d2603');
         c.fillStyle = b; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
-        c.fillStyle = 'rgba(255,255,255,0.9)'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.38, r * 0.28, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(255,240,200,0.85)'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.38, r * 0.26, 0, TAU); c.fill();
       }
       c.save(); roundRect(c, mx, my, s, s, 10); c.clip();
       wave(1);
@@ -335,7 +342,6 @@
       if (showAu) text(c, 'Au', cx, cy + 5, 'rgba(60,40,5,0.7)', SERIF(Math.max(13, rad * 0.32)), 'center');
       // oscillating surface charge, band thickness = 0.1 nm cover layer relative to R
       var band = clamp(rad * 0.1 / R, 1.2, rad * 0.5);
-      c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip(); wave(0.45); c.restore();   // the light passes through the particle
       for (var q = 0; q < 96; q++) {
         var a0 = q / 96 * TAU, a1 = (q + 1) / 96 * TAU, sig = -Math.sin((a0 + a1) / 2) * amp;
         c.strokeStyle = sig > 0 ? rgba(P.warm, clamp(Math.abs(sig), 0.05, 1)) : rgba(P.accent, clamp(Math.abs(sig), 0.05, 1));
@@ -356,13 +362,14 @@
       c.beginPath(); c.moveTo(ox0, ay); c.lineTo(ox0 + 30, ay); c.stroke();
       c.beginPath(); c.moveTo(ox0 + 34, ay); c.lineTo(ox0 + 27, ay - 4); c.lineTo(ox0 + 27, ay + 4); c.closePath(); c.fill();
       text(c, 'k', ox0 + 40, ay + 4, P.ink2, MONO);
+      c.strokeStyle = P.accent; c.fillStyle = P.accent;
       c.beginPath(); c.moveTo(ox0, ay); c.lineTo(ox0, ay - 30); c.stroke();
       c.beginPath(); c.moveTo(ox0, ay - 34); c.lineTo(ox0 - 4, ay - 27); c.lineTo(ox0 + 4, ay - 27); c.closePath(); c.fill();
-      text(c, 'E₀', ox0 + 7, ay - 28, P.ink2, MONO);
+      text(c, 'E₀', ox0 + 7, ay - 28, P.accent, MONO);
       var btx = ox0 + 22 * DZX, bty = ay + 22 * DZY; c.strokeStyle = BRED; c.fillStyle = BRED;
       c.beginPath(); c.moveTo(ox0, ay); c.lineTo(btx, bty); c.stroke();
       c.beginPath(); c.moveTo(btx + DZX * 4, bty + DZY * 4); c.lineTo(btx - DZX * 3 - DZY * 4, bty - DZY * 3 + DZX * 4); c.lineTo(btx - DZX * 3 + DZY * 4, bty - DZY * 3 - DZX * 4); c.closePath(); c.fill();
-      text(c, 'B₀', btx + 10, bty + 5, BRED, MONO);
+      text(c, 'H₀', btx + 10, bty + 5, BRED, MONO);
       var nmpx = s / (2 * map.L * RMAX), sbx = mx + s - 14 - 10 * nmpx;   // 10 nm scale bar
       c.strokeStyle = P.ink2; c.lineWidth = 2; c.beginPath(); c.moveTo(sbx, ay); c.lineTo(sbx + 10 * nmpx, ay); c.stroke();
       text(c, '10 nm', sbx + 5 * nmpx, ay - 7, P.ink2, MONO_S, 'center');
