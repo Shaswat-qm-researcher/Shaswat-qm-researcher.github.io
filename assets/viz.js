@@ -275,25 +275,28 @@
       // incident light, schematic and at a fixed size (lambda ~ 600 nm >> 2R, not to scale). E up (amp > 0) pushes the
       // electrons down and leaves + charge on top, in phase with the surface charge drawn below
       var phase = TAU * 0.55 * tt, amp = Math.cos(phase), ELC = 'rgba(107,74,12,0.9)', PHC = '#4da8ff', PHD = '#123a8c';
-      var LW = s * 0.95, AW = s * 0.17, AB = AW * 0.95, wx0 = mx + AB * 0.707 + 12, wx1 = mx + s - AB * 0.707 - 12, KW = TAU / LW, BRED = '#c62828';
+      var LW = s * 0.95, AW = s * 0.17, AB = AW * 0.95, wx0 = mx + 12, wx1 = mx + s - 12, KW = TAU / LW, BRED = '#c62828';
       function WY(x) { return cy - AW * Math.cos(phase - KW * (x - cx)); }
       // magnetic field H: in phase with E and along k x E = +z (out of the screen). Drawn in oblique projection (z at 45 deg,
       // down-left); the faint blue and red planes make the two fields read as perpendicular
       var DZX = -0.707, DZY = 0.707;
       function BZ(x) { return AB * Math.cos(phase - KW * (x - cx)); }
       function wave(al) {
-        c.fillStyle = rgba(BRED, 0.07 * al); c.beginPath();                           // H plane (x-z), a parallelogram
-        c.moveTo(wx0 + AB * DZX, cy + AB * DZY); c.lineTo(wx1 + AB * DZX, cy + AB * DZY); c.lineTo(wx1 - AB * DZX, cy - AB * DZY); c.lineTo(wx0 - AB * DZX, cy - AB * DZY); c.closePath(); c.fill();
+        // the H plane (x-z, a parallelogram) and the H wave are clipped to the E plane's box, so both start and end at its edges
+        var ex0 = wx0 - AB * 0.707, ex1 = wx1 + AB * 0.707;
+        c.save(); c.beginPath(); c.rect(wx0, cy - AW, wx1 - wx0, 2 * AW); c.clip();
+        c.fillStyle = rgba(BRED, 0.07 * al); c.beginPath();
+        c.moveTo(ex0 + AB * DZX, cy + AB * DZY); c.lineTo(ex1 + AB * DZX, cy + AB * DZY); c.lineTo(ex1 - AB * DZX, cy - AB * DZY); c.lineTo(ex0 - AB * DZX, cy - AB * DZY); c.closePath(); c.fill();
         c.strokeStyle = rgba(BRED, 0.3 * al); c.lineWidth = 1; c.stroke();
-        c.fillStyle = rgba(P.accent, 0.06 * al); c.fillRect(wx0, cy - AW, wx1 - wx0, 2 * AW);   // E plane (x-y)
-        c.strokeStyle = rgba(P.accent, 0.28 * al); c.strokeRect(wx0, cy - AW, wx1 - wx0, 2 * AW);
-        c.strokeStyle = rgba(P.ink2, 0.35 * al); c.beginPath(); c.moveTo(wx0, cy); c.lineTo(wx1, cy); c.stroke();   // propagation axis
         c.strokeStyle = rgba(BRED, 0.62 * al); c.lineWidth = 1.1; c.setLineDash([2.5, 2.5]);
         for (var bx = wx0 + 6; bx < wx1; bx += 11) { var bz = BZ(bx); c.beginPath(); c.moveTo(bx, cy); c.lineTo(bx + bz * DZX, cy + bz * DZY); c.stroke(); }
         c.setLineDash([]);
         c.strokeStyle = rgba(BRED, 0.95 * al); c.lineWidth = 1.8; c.beginPath();
-        for (bx = wx0; bx <= wx1; bx += 2) { bz = BZ(bx); if (bx === wx0) c.moveTo(bx + bz * DZX, cy + bz * DZY); else c.lineTo(bx + bz * DZX, cy + bz * DZY); }
-        c.stroke();
+        for (bx = ex0; bx <= ex1; bx += 2) { bz = BZ(bx); if (bx === ex0) c.moveTo(bx + bz * DZX, cy + bz * DZY); else c.lineTo(bx + bz * DZX, cy + bz * DZY); }
+        c.stroke(); c.restore();
+        c.fillStyle = rgba(P.accent, 0.06 * al); c.fillRect(wx0, cy - AW, wx1 - wx0, 2 * AW);   // E plane (x-y)
+        c.strokeStyle = rgba(P.accent, 0.32 * al); c.lineWidth = 1; c.strokeRect(wx0, cy - AW, wx1 - wx0, 2 * AW);
+        c.strokeStyle = rgba(P.ink2, 0.35 * al); c.beginPath(); c.moveTo(wx0, cy); c.lineTo(wx1, cy); c.stroke();   // propagation axis
         c.strokeStyle = rgba(P.accent, 0.26 * al); c.lineWidth = 1; c.setLineDash([2, 3]);   // E-field vectors along the ray
         for (var xx = wx0 + 6; xx < wx1; xx += 11) { c.beginPath(); c.moveTo(xx, cy); c.lineTo(xx, WY(xx)); c.stroke(); }
         c.setLineDash([]);
@@ -313,7 +316,7 @@
         g.addColorStop(0, 'rgba(255,226,140,0.9)'); g.addColorStop(0.45, 'rgba(255,214,110,0.4)'); g.addColorStop(1, 'rgba(255,214,110,0)');
         c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.5, 0, TAU); c.fill();
         var b = c.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
-        b.addColorStop(0, '#b98420'); b.addColorStop(0.5, '#6e4708'); b.addColorStop(1, '#3d2603');
+        b.addColorStop(0, '#e0ac45'); b.addColorStop(0.5, '#a8721a'); b.addColorStop(1, '#73490c');
         c.fillStyle = b; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
         c.fillStyle = 'rgba(255,240,200,0.85)'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.38, r * 0.26, 0, TAU); c.fill();
       }
