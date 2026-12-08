@@ -265,7 +265,7 @@
       var f = fit(cv, function (w) { return w < 560 ? w * 1.5 + 34 : clamp(w * 0.44, 300, 410); }), c = f.c, W = f.w, H = f.h;
       c.clearRect(0, 0, W, H);
       var narrow = W < 560, s = narrow ? Math.min(W - 40, H * 0.46) : Math.min(H - 56, W * 0.38);
-      var mx = narrow ? (W - s) / 2 : 22, my = narrow ? 14 : (H - s) / 2 - 6;
+      var mx = narrow ? (W - s) / 2 : 22, my = narrow ? 30 : Math.max(26, (H - s) / 2 - 6);
       // --- near-field map
       // true scale: the box spans 2 x 1.9 x 15 nm; the sphere (and its quasi-static field, which scales with R) grow with R
       var RMAX = 15, kS = R / RMAX, cx = mx + s / 2, cy = my + s / 2, rad = s / (2 * map.L) * kS, ms = s * kS;
@@ -274,20 +274,23 @@
       c.imageSmoothingEnabled = true; c.translate(cx, cy); c.rotate(Math.PI / 2); c.drawImage(map.cv, -ms / 2, -ms / 2, ms, ms); c.restore();
       // incident light, schematic and at a fixed size (lambda ~ 600 nm >> 2R, not to scale). E up (amp > 0) pushes the
       // electrons down and leaves + charge on top, in phase with the surface charge drawn below
-      var phase = TAU * 0.55 * tt, amp = Math.cos(phase), ELC = 'rgba(107,74,12,0.82)', PHC = '#f2b705';
+      var phase = TAU * 0.55 * tt, amp = Math.cos(phase), ELC = 'rgba(107,74,12,0.9)', PHC = '#4da8ff', PHD = '#123a8c';
       var LW = s * 0.62, AW = s * 0.17, wx0 = mx + 10, wx1 = mx + s - 10, KW = TAU / LW;
       function WY(x) { return cy - AW * Math.cos(phase - KW * (x - cx)); }
       function wave(al) {
-        c.strokeStyle = rgba(P.accent, 0.36 * al); c.lineWidth = 1;                  // E-field vectors along the ray
+        c.strokeStyle = rgba(P.accent, 0.26 * al); c.lineWidth = 1; c.setLineDash([2, 3]);   // E-field vectors along the ray
         for (var xx = wx0 + 6; xx < wx1; xx += 11) { c.beginPath(); c.moveTo(xx, cy); c.lineTo(xx, WY(xx)); c.stroke(); }
+        c.setLineDash([]);
         c.strokeStyle = rgba(P.accent, 0.9 * al); c.lineWidth = 1.8; c.beginPath();
         for (xx = wx0; xx <= wx1; xx += 2) { if (xx === wx0) c.moveTo(xx, WY(xx)); else c.lineTo(xx, WY(xx)); }
         c.stroke();
       }
       function photon(x, y, r) {
-        var g = c.createRadialGradient(x, y, 0, x, y, r * 2.6);
-        g.addColorStop(0, 'rgba(255,255,255,0.98)'); g.addColorStop(0.32, rgba(PHC, 0.95)); g.addColorStop(1, rgba(PHC, 0));
-        c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.6, 0, TAU); c.fill();
+        var g = c.createRadialGradient(x, y, r * 0.6, x, y, r * 3.2);
+        g.addColorStop(0, rgba(PHC, 0.95)); g.addColorStop(0.4, rgba(PHC, 0.45)); g.addColorStop(1, rgba(PHC, 0));
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 3.2, 0, TAU); c.fill();
+        c.fillStyle = PHD; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+        c.fillStyle = 'rgba(200,230,255,0.85)'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.32, 0, TAU); c.fill();
       }
       c.save(); roundRect(c, mx, my, s, s, 10); c.clip();
       wave(1);
@@ -302,7 +305,7 @@
       var showAu = rad > 16;
       if (rad > 9) {
         var sp = Math.max(rad / 4.2, 3.2), sh = amp * rad * 0.16;
-        c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip(); c.fillStyle = ELC;
+        c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip(); c.fillStyle = ELC; c.shadowColor = 'rgba(255,206,90,0.95)'; c.shadowBlur = 5;
         for (var oxx = -rad; oxx <= rad; oxx += sp) for (var oyy = -rad - sp; oyy <= rad + sp; oyy += sp) {
           var oy = oyy + ((Math.round((oxx + rad) / sp) % 2) ? sp / 2 : 0), py2 = oy + sh;
           if (oxx * oxx + oy * oy >= rad * rad * 0.98) continue;
@@ -320,12 +323,12 @@
         c.strokeStyle = sig > 0 ? rgba(P.warm, clamp(Math.abs(sig), 0.05, 1)) : rgba(P.accent, clamp(Math.abs(sig), 0.05, 1));
         c.lineWidth = band; c.beginPath(); c.arc(cx, cy, rad - band / 2, a0, a1 + 0.01); c.stroke();
       }
-      var up = amp > 0 ? -1 : 1;                                                       // + sits on the side E points to
-      text(c, '+', cx + rad * 0.7 + 10, cy + up * (rad * 0.7 + 6) + 5, amp > 0 ? P.warm : P.accent, '600 14px Inter, sans-serif', 'center');
-      text(c, '−', cx + rad * 0.7 + 10, cy - up * (rad * 0.7 + 6) + 5, amp > 0 ? P.accent : P.warm, '600 14px Inter, sans-serif', 'center');
+      var yT = cy - rad - 7, yB = cy + rad + 17;                                       // + sits on the side E points to
+      text(c, amp > 0 ? '+' : '−', cx, yT, amp > 0 ? P.warm : P.accent, '600 15px Inter, sans-serif', 'center');
+      text(c, amp > 0 ? '−' : '+', cx, yB, amp > 0 ? P.accent : P.warm, '600 15px Inter, sans-serif', 'center');
       // legend: conduction electrons and photons
       c.font = MONO_S; var L1 = 'conduction e⁻', L2 = 'photon', w1 = c.measureText(L1).width, w2 = c.measureText(L2).width, lw = 14 + w1 + 18 + 14 + w2;
-      var lx = cx - lw / 2, ly = my + 40;
+      var lx = cx - lw / 2, ly = my - 9;
       c.fillStyle = '#d9a93f'; c.beginPath(); c.arc(lx + 4, ly - 4, 4.4, 0, TAU); c.fill(); c.fillStyle = ELC; c.beginPath(); c.arc(lx + 4, ly - 4, 2.8, 0, TAU); c.fill(); text(c, L1, lx + 14, ly, P.ink2, MONO_S);
       photon(lx + 14 + w1 + 22, ly - 4, 2.6); text(c, L2, lx + 14 + w1 + 32, ly, P.ink2, MONO_S);
       // field axes: k along x, E0 along y
