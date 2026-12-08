@@ -331,14 +331,16 @@
       c.strokeStyle = 'rgba(90,64,12,0.55)'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.stroke();
       // conduction electrons sloshing against the field (the plasmon): dots shifted opposite to E, kept off the Au label
       var showAu = rad > 16;
-      if (rad > 9) {
-        var sp = Math.max(rad / 4.2, 3.2), sh = amp * rad * 0.16;
-        c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip();
+      // the dot pattern scales exactly with the sphere (same count, size and glow relative to R), so the particle keeps
+      // the same colour at every radius; it fades in as the sphere becomes large enough to show it
+      if (rad > 6) {
+        var sp = rad / 4.2, sh = amp * rad * 0.16;
+        c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip(); c.globalAlpha = clamp((rad - 6) / 10, 0, 1);
         for (var oxx = -rad; oxx <= rad; oxx += sp) for (var oyy = -rad - sp; oyy <= rad + sp; oyy += sp) {
           var oy = oyy + ((Math.round((oxx + rad) / sp) % 2) ? sp / 2 : 0), py2 = oy + sh;
           if (oxx * oxx + oy * oy >= rad * rad * 0.98) continue;
-          if (showAu && Math.abs(oxx) < rad * 0.56 && Math.abs(py2) < rad * 0.38) continue;
-          electron(cx + oxx, cy + py2, Math.max(1.3, sp * 0.2));
+          if (Math.abs(oxx) < rad * 0.56 && Math.abs(py2) < rad * 0.38) continue;
+          electron(cx + oxx, cy + py2, sp * 0.2);
         }
         c.restore();
       }
