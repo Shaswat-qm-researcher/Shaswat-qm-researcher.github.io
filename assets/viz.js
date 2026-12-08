@@ -350,9 +350,14 @@
         c.strokeStyle = sig > 0 ? rgba(P.warm, clamp(Math.abs(sig), 0.05, 1)) : rgba(P.accent, clamp(Math.abs(sig), 0.05, 1));
         c.lineWidth = band; c.beginPath(); c.arc(cx, cy, rad - band / 2, a0, a1 + 0.01); c.stroke();
       }
-      var yT = cy - rad - 7, yB = cy + rad + 17;                                       // + sits on the side E points to
-      text(c, amp > 0 ? '+' : '−', cx, yT, amp > 0 ? P.warm : P.accent, '600 15px Inter, sans-serif', 'center');
-      text(c, amp > 0 ? '−' : '+', cx, yB, amp > 0 ? P.accent : P.warm, '600 15px Inter, sans-serif', 'center');
+      var SF = narrow ? 15 : 24, yT = cy - rad - (narrow ? 7 : 8), yB = cy + rad + (narrow ? 17 : 24);   // + sits on the side E points to
+      function sign(ch, y, col) {                                                     // bold sign with a halo so it reads over the field
+        c.font = '700 ' + SF + 'px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+        c.lineJoin = 'round'; c.lineWidth = narrow ? 3 : 5; c.strokeStyle = rgba(P.surface, 0.9); c.strokeText(ch, cx, y);
+        c.fillStyle = col; c.fillText(ch, cx, y); c.textAlign = 'left';
+      }
+      sign(amp > 0 ? '+' : '−', yT, amp > 0 ? P.warm : P.accent);
+      sign(amp > 0 ? '−' : '+', yB, amp > 0 ? P.accent : P.warm);
       // legend: conduction electrons and photons
       var LF = narrow ? MONO_S : '500 12.5px "JetBrains Mono", ui-monospace, Consolas, monospace', mk = narrow ? 2.8 : 3.6, pad = narrow ? 12 : 16, gap = narrow ? 18 : 34;
       c.font = LF; var L1 = 'conduction e⁻', L2 = 'photon', w1 = c.measureText(L1).width, w2 = c.measureText(L2).width, lw = pad + w1 + gap + pad + w2;
