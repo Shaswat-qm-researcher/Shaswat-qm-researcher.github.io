@@ -185,7 +185,9 @@
       c.fillStyle = gb; c.fillRect(0, S.h - 96, S.w, 96);
       // dispersion inset: omega = c|k| for LA and TA, with the two excited modes marked
       var iw = 92, ih = 58, ix = S.w - iw - 34, iy = 22;
-      c.fillStyle = rgba(P.surface, 0.94); roundRect(c, ix - 10, iy - 10, iw + 44, ih + 22, 8); c.fill(); c.strokeStyle = P.line2; c.lineWidth = 1; c.stroke();
+      var IL = 'LA + TA acoustic modes'; c.font = MONO_S; var itw = c.measureText(IL).width, bw = Math.max(iw + 44, itw + 22), bx = S.w - bw;
+      c.fillStyle = rgba(P.surface, 0.94); roundRect(c, bx, iy - 10, bw, ih + 40, 8); c.fill(); c.strokeStyle = P.line2; c.lineWidth = 1; c.stroke();
+      text(c, IL, bx + bw / 2 - 4, iy + ih + 21, P.muted, MONO_S, 'center');
       c.strokeStyle = P.line; c.lineWidth = 1; c.beginPath(); c.moveTo(ix, iy); c.lineTo(ix, iy + ih); c.lineTo(ix + iw, iy + ih); c.stroke();
       var kMax = Math.PI / a, IX = function (k) { return ix + k / kMax * iw; }, wMax = 2.15 * S.cL / a, IY = function (w) { return iy + ih - w / wMax * ih; };
       c.lineWidth = 1.4;
@@ -269,13 +271,44 @@
       var RMAX = 15, kS = R / RMAX, cx = mx + s / 2, cy = my + s / 2, rad = s / (2 * map.L) * kS, ms = s * kS;
       c.save(); roundRect(c, mx, my, s, s, 10); c.clip(); c.fillStyle = map.bg; c.fillRect(mx, my, s, s);
       c.imageSmoothingEnabled = true; c.drawImage(map.cv, cx - ms / 2, cy - ms / 2, ms, ms); c.restore();
+      // incident light, drawn schematically at a fixed size (lambda ~ 600 nm >> 2R, not to scale): it travels down (k)
+      // with E along x, in phase with the surface charge below (E > 0 pushes electrons left, leaving + on the right)
+      var phase = TAU * 0.55 * tt, amp = Math.cos(phase);
+      var LW = s * 0.62, AW = s * 0.17, wy0 = my + 44, wy1 = my + s - 34, KW = TAU / LW;
+      function wave(al) {
+        c.strokeStyle = rgba(P.accent, 0.36 * al); c.lineWidth = 1;                  // E-field vectors along the ray
+        for (var yy = wy0 + 6; yy < wy1; yy += 11) { var ex = AW * Math.cos(phase - KW * (yy - cy)); c.beginPath(); c.moveTo(cx, yy); c.lineTo(cx + ex, yy); c.stroke(); }
+        c.strokeStyle = rgba(P.accent, 0.9 * al); c.lineWidth = 1.8; c.beginPath();
+        for (yy = wy0; yy <= wy1; yy += 2) { var xw = cx + AW * Math.cos(phase - KW * (yy - cy)); if (yy === wy0) c.moveTo(xw, yy); else c.lineTo(xw, yy); }
+        c.stroke();
+      }
+      c.save(); roundRect(c, mx, my, s, s, 10); c.clip();
+      wave(1);
+      c.strokeStyle = P.ink2; c.fillStyle = P.ink2; c.lineWidth = 1.4;                // propagation arrow k
+      var kx = cx - AW - 22; c.beginPath(); c.moveTo(kx, wy0 + 2); c.lineTo(kx, wy0 + 30); c.stroke();
+      c.beginPath(); c.moveTo(kx, wy0 + 34); c.lineTo(kx - 4, wy0 + 27); c.lineTo(kx + 4, wy0 + 27); c.closePath(); c.fill();
+      text(c, 'k', kx - 9, wy0 + 20, P.ink2, MONO, 'right');
+      var LT = 'incident light, λ ≫ 2R (not to scale)'; c.font = MONO_S; if (c.measureText(LT).width > s - 24) LT = 'light, λ ≫ 2R (not to scale)';
+      text(c, LT, cx, my + 38, P.muted, MONO_S, 'center');
+      c.restore();
       var gg = c.createRadialGradient(cx - rad * 0.35, cy - rad * 0.4, rad * 0.08, cx, cy, rad);
       gg.addColorStop(0, '#fbe7a6'); gg.addColorStop(0.45, '#d9a93f'); gg.addColorStop(1, '#8a6417');
       c.fillStyle = gg; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.fill();
       c.strokeStyle = 'rgba(90,64,12,0.55)'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.stroke();
+      // conduction-electron cloud sloshing against the field (the plasmon), shown as dots shifted opposite to E
+      if (rad > 9) {
+        var sp = Math.max(rad / 4.2, 3.2), sh = -amp * rad * 0.16;
+        c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip(); c.fillStyle = 'rgba(40,70,140,0.55)';
+        for (var ey = -rad; ey <= rad; ey += sp) for (var exx = -rad - sp; exx <= rad + sp; exx += sp) {
+          var ox = exx + ((Math.round((ey + rad) / sp) % 2) ? sp / 2 : 0) + sh;
+          if (ox * ox + ey * ey < rad * rad * 0.98 && (ox - sh) * (ox - sh) + ey * ey < rad * rad) { c.beginPath(); c.arc(cx + ox, cy + ey, Math.max(0.9, sp * 0.16), 0, TAU); c.fill(); }
+        }
+        c.restore();
+      }
       if (rad > 16) text(c, 'Au', cx, cy + 5, 'rgba(60,40,5,0.7)', SERIF(Math.max(13, rad * 0.32)), 'center');
       // oscillating surface charge, band thickness = 0.1 nm cover layer relative to R
-      var phase = TAU * 0.55 * tt, amp = Math.cos(phase), band = clamp(rad * 0.1 / R, 1.2, rad * 0.5);
+      var band = clamp(rad * 0.1 / R, 1.2, rad * 0.5);
+      c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip(); wave(0.45); c.restore();   // the light passes through the particle
       for (var q = 0; q < 96; q++) {
         var a0 = q / 96 * TAU, a1 = (q + 1) / 96 * TAU, sig = Math.cos((a0 + a1) / 2) * amp;
         c.strokeStyle = sig > 0 ? rgba(P.warm, clamp(Math.abs(sig), 0.05, 1)) : rgba(P.accent, clamp(Math.abs(sig), 0.05, 1));
@@ -798,10 +831,10 @@
       text(c, 'Ribavirin', dx / nn, Math.max(16, top - 14), P.warm, MONO, 'center');
       // 5 Å scale bar
       var sbx = 20, sby = H - 18; c.strokeStyle = P.ink2; c.lineWidth = 2; c.beginPath(); c.moveTo(sbx, sby); c.lineTo(sbx + 5 * sc, sby); c.stroke(); text(c, '5 Å', sbx + 5 * sc + 8, sby + 4, P.ink2, MONO_S);
-      var ax1 = W - 20, ax0 = ax1 - 46, ay = H - 18, ah = 6; c.strokeStyle = P.muted; c.fillStyle = P.muted; c.lineWidth = 1.6;
+      var ax1 = W - 20, ax0 = ax1 - 28, ay = H - 18, ah = 4.5; c.strokeStyle = P.muted; c.fillStyle = P.muted; c.lineWidth = 1.4;
       c.beginPath(); c.moveTo(ax0 + 3, ay); c.lineTo(ax1 - 3, ay); c.stroke();
       [[ax0, 1], [ax1, -1]].forEach(function (a) { c.beginPath(); c.moveTo(a[0], ay); c.lineTo(a[0] + a[1] * ah * 1.5, ay - ah * 0.8); c.lineTo(a[0] + a[1] * ah * 1.5, ay + ah * 0.8); c.closePath(); c.fill(); });
-      text(c, 'nanotube axis', ax0 - 10, ay + 4, P.muted, MONO_S, 'right');
+      text(c, 'nanotube axis', ax0 - 8, ay + 4, P.muted, MONO_S, 'right');
     };
     var drag = null;
     cv.addEventListener('pointerdown', function (e) { drag = [e.clientX, e.clientY, th, ph]; cv.setPointerCapture(e.pointerId); holdUntil = performance.now() + 1e9; cv.style.cursor = 'grabbing'; });
