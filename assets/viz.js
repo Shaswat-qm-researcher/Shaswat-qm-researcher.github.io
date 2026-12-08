@@ -269,58 +269,74 @@
       // --- near-field map
       // true scale: the box spans 2 x 1.9 x 15 nm; the sphere (and its quasi-static field, which scales with R) grow with R
       var RMAX = 15, kS = R / RMAX, cx = mx + s / 2, cy = my + s / 2, rad = s / (2 * map.L) * kS, ms = s * kS;
+      // the light travels along x (k) with its field E along y, so the dipole and its near field point vertically
       c.save(); roundRect(c, mx, my, s, s, 10); c.clip(); c.fillStyle = map.bg; c.fillRect(mx, my, s, s);
-      c.imageSmoothingEnabled = true; c.drawImage(map.cv, cx - ms / 2, cy - ms / 2, ms, ms); c.restore();
-      // incident light, drawn schematically at a fixed size (lambda ~ 600 nm >> 2R, not to scale): it travels down (k)
-      // with E along x, in phase with the surface charge below (E > 0 pushes electrons left, leaving + on the right)
-      var phase = TAU * 0.55 * tt, amp = Math.cos(phase);
-      var LW = s * 0.62, AW = s * 0.17, wy0 = my + 44, wy1 = my + s - 34, KW = TAU / LW;
+      c.imageSmoothingEnabled = true; c.translate(cx, cy); c.rotate(Math.PI / 2); c.drawImage(map.cv, -ms / 2, -ms / 2, ms, ms); c.restore();
+      // incident light, schematic and at a fixed size (lambda ~ 600 nm >> 2R, not to scale). E up (amp > 0) pushes the
+      // electrons down and leaves + charge on top, in phase with the surface charge drawn below
+      var phase = TAU * 0.55 * tt, amp = Math.cos(phase), ELC = 'rgba(107,74,12,0.82)', PHC = '#f2b705';
+      var LW = s * 0.62, AW = s * 0.17, wx0 = mx + 10, wx1 = mx + s - 10, KW = TAU / LW;
+      function WY(x) { return cy - AW * Math.cos(phase - KW * (x - cx)); }
       function wave(al) {
         c.strokeStyle = rgba(P.accent, 0.36 * al); c.lineWidth = 1;                  // E-field vectors along the ray
-        for (var yy = wy0 + 6; yy < wy1; yy += 11) { var ex = AW * Math.cos(phase - KW * (yy - cy)); c.beginPath(); c.moveTo(cx, yy); c.lineTo(cx + ex, yy); c.stroke(); }
+        for (var xx = wx0 + 6; xx < wx1; xx += 11) { c.beginPath(); c.moveTo(xx, cy); c.lineTo(xx, WY(xx)); c.stroke(); }
         c.strokeStyle = rgba(P.accent, 0.9 * al); c.lineWidth = 1.8; c.beginPath();
-        for (yy = wy0; yy <= wy1; yy += 2) { var xw = cx + AW * Math.cos(phase - KW * (yy - cy)); if (yy === wy0) c.moveTo(xw, yy); else c.lineTo(xw, yy); }
+        for (xx = wx0; xx <= wx1; xx += 2) { if (xx === wx0) c.moveTo(xx, WY(xx)); else c.lineTo(xx, WY(xx)); }
         c.stroke();
+      }
+      function photon(x, y, r) {
+        var g = c.createRadialGradient(x, y, 0, x, y, r * 2.6);
+        g.addColorStop(0, 'rgba(255,255,255,0.98)'); g.addColorStop(0.32, rgba(PHC, 0.95)); g.addColorStop(1, rgba(PHC, 0));
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.6, 0, TAU); c.fill();
       }
       c.save(); roundRect(c, mx, my, s, s, 10); c.clip();
       wave(1);
-      c.strokeStyle = P.ink2; c.fillStyle = P.ink2; c.lineWidth = 1.4;                // propagation arrow k
-      var kx = cx - AW - 22; c.beginPath(); c.moveTo(kx, wy0 + 2); c.lineTo(kx, wy0 + 30); c.stroke();
-      c.beginPath(); c.moveTo(kx, wy0 + 34); c.lineTo(kx - 4, wy0 + 27); c.lineTo(kx + 4, wy0 + 27); c.closePath(); c.fill();
-      text(c, 'k', kx - 9, wy0 + 20, P.ink2, MONO, 'right');
-      var LT = 'incident light, λ ≫ 2R (not to scale)'; c.font = MONO_S; if (c.measureText(LT).width > s - 24) LT = 'light, λ ≫ 2R (not to scale)';
-      text(c, LT, cx, my + 38, P.muted, MONO_S, 'center');
+      var span = wx1 - wx0, vph = 0.55 * LW;                                         // photons ride the wave at its phase velocity
+      for (var n = 0; n < 3; n++) { var phx = wx0 + ((vph * tt + n * span / 3) % span + span) % span; photon(phx, WY(phx), 3.2); }
       c.restore();
       var gg = c.createRadialGradient(cx - rad * 0.35, cy - rad * 0.4, rad * 0.08, cx, cy, rad);
       gg.addColorStop(0, '#fbe7a6'); gg.addColorStop(0.45, '#d9a93f'); gg.addColorStop(1, '#8a6417');
       c.fillStyle = gg; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.fill();
       c.strokeStyle = 'rgba(90,64,12,0.55)'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.stroke();
-      // conduction-electron cloud sloshing against the field (the plasmon), shown as dots shifted opposite to E
+      // conduction electrons sloshing against the field (the plasmon): dots shifted opposite to E, kept off the Au label
+      var showAu = rad > 16;
       if (rad > 9) {
-        var sp = Math.max(rad / 4.2, 3.2), sh = -amp * rad * 0.16;
-        c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip(); c.fillStyle = 'rgba(40,70,140,0.55)';
-        for (var ey = -rad; ey <= rad; ey += sp) for (var exx = -rad - sp; exx <= rad + sp; exx += sp) {
-          var ox = exx + ((Math.round((ey + rad) / sp) % 2) ? sp / 2 : 0) + sh;
-          if (ox * ox + ey * ey < rad * rad * 0.98 && (ox - sh) * (ox - sh) + ey * ey < rad * rad) { c.beginPath(); c.arc(cx + ox, cy + ey, Math.max(0.9, sp * 0.16), 0, TAU); c.fill(); }
+        var sp = Math.max(rad / 4.2, 3.2), sh = amp * rad * 0.16;
+        c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip(); c.fillStyle = ELC;
+        for (var oxx = -rad; oxx <= rad; oxx += sp) for (var oyy = -rad - sp; oyy <= rad + sp; oyy += sp) {
+          var oy = oyy + ((Math.round((oxx + rad) / sp) % 2) ? sp / 2 : 0), py2 = oy + sh;
+          if (oxx * oxx + oy * oy >= rad * rad * 0.98) continue;
+          if (showAu && Math.abs(oxx) < rad * 0.46 && Math.abs(py2) < rad * 0.3) continue;
+          c.beginPath(); c.arc(cx + oxx, cy + py2, Math.max(0.9, sp * 0.16), 0, TAU); c.fill();
         }
         c.restore();
       }
-      if (rad > 16) text(c, 'Au', cx, cy + 5, 'rgba(60,40,5,0.7)', SERIF(Math.max(13, rad * 0.32)), 'center');
+      if (showAu) text(c, 'Au', cx, cy + 5, 'rgba(60,40,5,0.7)', SERIF(Math.max(13, rad * 0.32)), 'center');
       // oscillating surface charge, band thickness = 0.1 nm cover layer relative to R
       var band = clamp(rad * 0.1 / R, 1.2, rad * 0.5);
       c.save(); c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.clip(); wave(0.45); c.restore();   // the light passes through the particle
       for (var q = 0; q < 96; q++) {
-        var a0 = q / 96 * TAU, a1 = (q + 1) / 96 * TAU, sig = Math.cos((a0 + a1) / 2) * amp;
+        var a0 = q / 96 * TAU, a1 = (q + 1) / 96 * TAU, sig = -Math.sin((a0 + a1) / 2) * amp;
         c.strokeStyle = sig > 0 ? rgba(P.warm, clamp(Math.abs(sig), 0.05, 1)) : rgba(P.accent, clamp(Math.abs(sig), 0.05, 1));
         c.lineWidth = band; c.beginPath(); c.arc(cx, cy, rad - band / 2, a0, a1 + 0.01); c.stroke();
       }
-      text(c, '+', cx + (amp > 0 ? 1 : -1) * (rad + 12), cy + 4, amp > 0 ? P.warm : P.accent, '600 14px Inter, sans-serif', 'center');
-      text(c, '−', cx - (amp > 0 ? 1 : -1) * (rad + 12), cy + 4, amp > 0 ? P.accent : P.warm, '600 14px Inter, sans-serif', 'center');
-      // E0 arrow
+      var up = amp > 0 ? -1 : 1;                                                       // + sits on the side E points to
+      text(c, '+', cx + rad * 0.7 + 10, cy + up * (rad * 0.7 + 6) + 5, amp > 0 ? P.warm : P.accent, '600 14px Inter, sans-serif', 'center');
+      text(c, '−', cx + rad * 0.7 + 10, cy - up * (rad * 0.7 + 6) + 5, amp > 0 ? P.accent : P.warm, '600 14px Inter, sans-serif', 'center');
+      // legend: conduction electrons and photons
+      c.font = MONO_S; var L1 = 'conduction e⁻', L2 = 'photon', w1 = c.measureText(L1).width, w2 = c.measureText(L2).width, lw = 14 + w1 + 18 + 14 + w2;
+      var lx = cx - lw / 2, ly = my + 40;
+      c.fillStyle = '#d9a93f'; c.beginPath(); c.arc(lx + 4, ly - 4, 4.4, 0, TAU); c.fill(); c.fillStyle = ELC; c.beginPath(); c.arc(lx + 4, ly - 4, 2.8, 0, TAU); c.fill(); text(c, L1, lx + 14, ly, P.ink2, MONO_S);
+      photon(lx + 14 + w1 + 22, ly - 4, 2.6); text(c, L2, lx + 14 + w1 + 32, ly, P.ink2, MONO_S);
+      // field axes: k along x, E0 along y
+      var ay = my + s - 16, ox0 = mx + 18;
       c.strokeStyle = P.ink2; c.fillStyle = P.ink2; c.lineWidth = 1.4;
-      var ay = my + s - 16; c.beginPath(); c.moveTo(mx + 14, ay); c.lineTo(mx + 46, ay); c.stroke();
-      c.beginPath(); c.moveTo(mx + 46, ay); c.lineTo(mx + 40, ay - 4); c.lineTo(mx + 40, ay + 4); c.closePath(); c.fill();
-      text(c, 'E₀', mx + 52, ay + 4, P.ink2, MONO);
+      c.beginPath(); c.moveTo(ox0, ay); c.lineTo(ox0 + 30, ay); c.stroke();
+      c.beginPath(); c.moveTo(ox0 + 34, ay); c.lineTo(ox0 + 27, ay - 4); c.lineTo(ox0 + 27, ay + 4); c.closePath(); c.fill();
+      text(c, 'k', ox0 + 40, ay + 4, P.ink2, MONO);
+      c.beginPath(); c.moveTo(ox0, ay); c.lineTo(ox0, ay - 30); c.stroke();
+      c.beginPath(); c.moveTo(ox0, ay - 34); c.lineTo(ox0 - 4, ay - 27); c.lineTo(ox0 + 4, ay - 27); c.closePath(); c.fill();
+      text(c, 'E₀', ox0 + 7, ay - 28, P.ink2, MONO);
       var nmpx = s / (2 * map.L * RMAX), sbx = mx + s - 14 - 10 * nmpx;   // 10 nm scale bar
       c.strokeStyle = P.ink2; c.lineWidth = 2; c.beginPath(); c.moveTo(sbx, ay); c.lineTo(sbx + 10 * nmpx, ay); c.stroke();
       text(c, '10 nm', sbx + 5 * nmpx, ay - 7, P.ink2, MONO_S, 'center');
