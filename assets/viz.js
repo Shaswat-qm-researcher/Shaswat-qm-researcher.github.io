@@ -361,9 +361,11 @@
         // colour from the brightness behind the sign: a light tint over the dark near-field halo, the full colour over a
         // light background, so it reads without any outline
         var px = c.getImageData(Math.round(cx * DPR), Math.round(y * DPR), 1, 1).data, lum = (0.299 * px[0] + 0.587 * px[1] + 0.114 * px[2]) / 255;
-        var t = clamp((0.6 - lum) / 0.25, 0, 1), col = mixA(plus ? P.warm : P.accent, plus ? '#ffcfb0' : '#d2eaff', t);
-        c.save(); c.globalAlpha = 0.5 + 0.5 * Math.abs(amp);
-        c.strokeStyle = 'rgb(' + Math.round(col[0]) + ',' + Math.round(col[1]) + ',' + Math.round(col[2]) + ')'; c.lineWidth = narrow ? 1.6 : 1.9; c.lineCap = 'round'; c.beginPath();
+        // light theme: always deep colours (dark red +, dark navy -), which read on both the mid-blue halo and the light card
+        var t = clamp((0.6 - lum) / 0.25, 0, 1);
+        var col = P.dark ? mixA(plus ? P.warm : P.accent, plus ? '#ffcfb0' : '#d2eaff', t) : rgb(plus ? '#9a2a08' : '#082a6e');
+        c.save(); c.globalAlpha = P.dark ? 0.5 + 0.5 * Math.abs(amp) : 0.65 + 0.35 * Math.abs(amp);
+        c.strokeStyle = 'rgb(' + Math.round(col[0]) + ',' + Math.round(col[1]) + ',' + Math.round(col[2]) + ')'; c.lineWidth = (narrow ? 1.6 : 1.9) + (P.dark ? 0 : 0.3); c.lineCap = 'round'; c.beginPath();
         c.moveTo(cx - GS, y); c.lineTo(cx + GS, y); if (plus) { c.moveTo(cx, y - GS); c.lineTo(cx, y + GS); }
         c.stroke(); c.restore();
       }
