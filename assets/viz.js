@@ -353,15 +353,18 @@
         c.strokeStyle = sig > 0 ? rgba(P.warm, clamp(Math.abs(sig), 0.05, 1)) : rgba(P.accent, clamp(Math.abs(sig), 0.05, 1));
         c.lineWidth = band; c.beginPath(); c.arc(cx, cy, rad - band / 2, a0, a1 + 0.01); c.stroke();
       }
-      // surface-charge badges: + sits on the side E points to; the badge fades with |amp| as the charge oscillates
-      var RB = narrow ? 8 : 10.5, yT = cy - rad - RB - 4, yB = cy + rad + RB + 4;
+      // surface-charge signs: slim strokes, no badge; + sits on the side E points to. They shrink with the sphere but
+      // stop at a floor that keeps them readable (larger than the dots); they fade a little as the charge swings through zero
+      var GS = clamp(rad * 0.15, narrow ? 4.5 : 5.5, narrow ? 7 : 9.5), yT = cy - rad - GS - 6, yB = cy + rad + GS + 6;
+      var DPR = cv.width / W;
       function sign(plus, y) {
-        var col = plus ? P.warm : P.accent, g = RB * 0.5;
-        c.save(); c.globalAlpha = 0.35 + 0.65 * Math.abs(amp);
-        c.fillStyle = col; c.strokeStyle = rgba(P.surface, 0.95); c.lineWidth = narrow ? 1.5 : 2;
-        c.beginPath(); c.arc(cx, y, RB, 0, TAU); c.fill(); c.stroke();
-        c.strokeStyle = '#fff'; c.lineWidth = Math.max(1.6, RB * 0.26); c.lineCap = 'round'; c.beginPath();
-        c.moveTo(cx - g, y); c.lineTo(cx + g, y); if (plus) { c.moveTo(cx, y - g); c.lineTo(cx, y + g); }
+        // colour from the brightness behind the sign: a light tint over the dark near-field halo, the full colour over a
+        // light background, so it reads without any outline
+        var px = c.getImageData(Math.round(cx * DPR), Math.round(y * DPR), 1, 1).data, lum = (0.299 * px[0] + 0.587 * px[1] + 0.114 * px[2]) / 255;
+        var t = clamp((0.6 - lum) / 0.25, 0, 1), col = mixA(plus ? P.warm : P.accent, plus ? '#ffcfb0' : '#d2eaff', t);
+        c.save(); c.globalAlpha = 0.5 + 0.5 * Math.abs(amp);
+        c.strokeStyle = 'rgb(' + Math.round(col[0]) + ',' + Math.round(col[1]) + ',' + Math.round(col[2]) + ')'; c.lineWidth = narrow ? 1.6 : 1.9; c.lineCap = 'round'; c.beginPath();
+        c.moveTo(cx - GS, y); c.lineTo(cx + GS, y); if (plus) { c.moveTo(cx, y - GS); c.lineTo(cx, y + GS); }
         c.stroke(); c.restore();
       }
       sign(amp > 0, yT); sign(amp <= 0, yB);
