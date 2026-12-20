@@ -285,22 +285,22 @@
         // the H plane (x-z, a parallelogram) and the H wave are clipped to the E plane's box, so both start and end at its edges
         var ex0 = wx0 - AB * 0.707, ex1 = wx1 + AB * 0.707;
         c.save(); c.beginPath(); c.rect(wx0, cy - AW, wx1 - wx0, 2 * AW); c.clip();
-        c.fillStyle = rgba(BRED, 0.07 * al); c.beginPath();
+        c.fillStyle = rgba(BRED, 0.045 * al); c.beginPath();
         c.moveTo(ex0 + AB * DZX, cy + AB * DZY); c.lineTo(ex1 + AB * DZX, cy + AB * DZY); c.lineTo(ex1 - AB * DZX, cy - AB * DZY); c.lineTo(ex0 - AB * DZX, cy - AB * DZY); c.closePath(); c.fill();
-        c.strokeStyle = rgba(BRED, 0.3 * al); c.lineWidth = 1; c.stroke();
-        c.strokeStyle = rgba(BRED, 0.62 * al); c.lineWidth = 1.1; c.setLineDash([2.5, 2.5]);
+        c.strokeStyle = rgba(BRED, 0.16 * al); c.lineWidth = 1; c.stroke();
+        c.strokeStyle = rgba(BRED, 0.34 * al); c.lineWidth = 1; c.setLineDash([2.5, 2.5]);
         for (var bx = wx0 + 6; bx < wx1; bx += 11) { var bz = BZ(bx); c.beginPath(); c.moveTo(bx, cy); c.lineTo(bx + bz * DZX, cy + bz * DZY); c.stroke(); }
         c.setLineDash([]);
-        c.strokeStyle = rgba(BRED, 0.95 * al); c.lineWidth = 1.8; c.beginPath();
+        c.strokeStyle = rgba(BRED, 0.55 * al); c.lineWidth = 1.5; c.beginPath();
         for (bx = ex0; bx <= ex1; bx += 2) { bz = BZ(bx); if (bx === ex0) c.moveTo(bx + bz * DZX, cy + bz * DZY); else c.lineTo(bx + bz * DZX, cy + bz * DZY); }
         c.stroke(); c.restore();
-        c.fillStyle = rgba(P.accent, 0.06 * al); c.fillRect(wx0, cy - AW, wx1 - wx0, 2 * AW);   // E plane (x-y)
-        c.strokeStyle = rgba(P.accent, 0.32 * al); c.lineWidth = 1; c.strokeRect(wx0, cy - AW, wx1 - wx0, 2 * AW);
-        c.strokeStyle = rgba(P.ink2, 0.35 * al); c.beginPath(); c.moveTo(wx0, cy); c.lineTo(wx1, cy); c.stroke();   // propagation axis
-        c.strokeStyle = rgba(P.accent, 0.26 * al); c.lineWidth = 1; c.setLineDash([2, 3]);   // E-field vectors along the ray
+        c.fillStyle = rgba(P.accent, 0.04 * al); c.fillRect(wx0, cy - AW, wx1 - wx0, 2 * AW);   // E plane (x-y)
+        c.strokeStyle = rgba(P.accent, 0.18 * al); c.lineWidth = 1; c.strokeRect(wx0, cy - AW, wx1 - wx0, 2 * AW);
+        c.strokeStyle = rgba(P.ink2, 0.22 * al); c.beginPath(); c.moveTo(wx0, cy); c.lineTo(wx1, cy); c.stroke();   // propagation axis
+        c.strokeStyle = rgba(P.accent, 0.18 * al); c.lineWidth = 1; c.setLineDash([2, 3]);   // E-field vectors along the ray
         for (var xx = wx0 + 6; xx < wx1; xx += 11) { c.beginPath(); c.moveTo(xx, cy); c.lineTo(xx, WY(xx)); c.stroke(); }
         c.setLineDash([]);
-        c.strokeStyle = rgba(P.accent, 0.9 * al); c.lineWidth = 1.8; c.beginPath();
+        c.strokeStyle = rgba(P.accent, 0.58 * al); c.lineWidth = 1.5; c.beginPath();
         for (xx = wx0; xx <= wx1; xx += 2) { if (xx === wx0) c.moveTo(xx, WY(xx)); else c.lineTo(xx, WY(xx)); }
         c.stroke();
       }
@@ -327,7 +327,8 @@
       c.restore();
       var gg = c.createRadialGradient(cx - rad * 0.35, cy - rad * 0.4, rad * 0.08, cx, cy, rad);
       gg.addColorStop(0, '#fbe7a6'); gg.addColorStop(0.45, '#d9a93f'); gg.addColorStop(1, '#8a6417');
-      c.fillStyle = gg; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.fill();
+      c.save(); c.shadowColor = 'rgba(20,14,0,0.28)'; c.shadowBlur = clamp(rad * 0.35, 2, 12); c.shadowOffsetY = clamp(rad * 0.08, 0.5, 3);
+      c.fillStyle = gg; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.fill(); c.restore();
       c.strokeStyle = 'rgba(90,64,12,0.55)'; c.lineWidth = 1; c.beginPath(); c.arc(cx, cy, rad, 0, TAU); c.stroke();
       // conduction electrons sloshing against the field (the plasmon): dots shifted opposite to E, kept off the Au label
       var showAu = rad > 16;
@@ -352,14 +353,18 @@
         c.strokeStyle = sig > 0 ? rgba(P.warm, clamp(Math.abs(sig), 0.05, 1)) : rgba(P.accent, clamp(Math.abs(sig), 0.05, 1));
         c.lineWidth = band; c.beginPath(); c.arc(cx, cy, rad - band / 2, a0, a1 + 0.01); c.stroke();
       }
-      var SF = narrow ? 15 : 24, yT = cy - rad - (narrow ? 7 : 8), yB = cy + rad + (narrow ? 17 : 24);   // + sits on the side E points to
-      function sign(ch, y, col) {                                                     // bold sign with a halo so it reads over the field
-        c.font = '700 ' + SF + 'px Inter, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-        c.lineJoin = 'round'; c.lineWidth = narrow ? 3 : 5; c.strokeStyle = rgba(P.surface, 0.9); c.strokeText(ch, cx, y);
-        c.fillStyle = col; c.fillText(ch, cx, y); c.textAlign = 'left';
+      // surface-charge badges: + sits on the side E points to; the badge fades with |amp| as the charge oscillates
+      var RB = narrow ? 8 : 10.5, yT = cy - rad - RB - 4, yB = cy + rad + RB + 4;
+      function sign(plus, y) {
+        var col = plus ? P.warm : P.accent, g = RB * 0.5;
+        c.save(); c.globalAlpha = 0.35 + 0.65 * Math.abs(amp);
+        c.fillStyle = col; c.strokeStyle = rgba(P.surface, 0.95); c.lineWidth = narrow ? 1.5 : 2;
+        c.beginPath(); c.arc(cx, y, RB, 0, TAU); c.fill(); c.stroke();
+        c.strokeStyle = '#fff'; c.lineWidth = Math.max(1.6, RB * 0.26); c.lineCap = 'round'; c.beginPath();
+        c.moveTo(cx - g, y); c.lineTo(cx + g, y); if (plus) { c.moveTo(cx, y - g); c.lineTo(cx, y + g); }
+        c.stroke(); c.restore();
       }
-      sign(amp > 0 ? '+' : '−', yT, amp > 0 ? P.warm : P.accent);
-      sign(amp > 0 ? '−' : '+', yB, amp > 0 ? P.accent : P.warm);
+      sign(amp > 0, yT); sign(amp <= 0, yB);
       // legend: conduction electrons and photons
       var LF = narrow ? MONO_S : '500 12.5px "JetBrains Mono", ui-monospace, Consolas, monospace', mk = narrow ? 2.8 : 3.6, pad = narrow ? 12 : 16, gap = narrow ? 18 : 34;
       c.font = LF; var L1 = 'conduction e⁻', L2 = 'photon', w1 = c.measureText(L1).width, w2 = c.measureText(L2).width, lw = pad + w1 + gap + pad + w2;
