@@ -365,8 +365,11 @@
         var t = clamp((0.6 - lum) / 0.25, 0, 1);
         var col = P.dark ? mixA(plus ? P.warm : P.accent, plus ? '#ffcfb0' : '#d2eaff', t) : rgb(plus ? '#9a2a08' : '#082a6e');
         c.save(); c.globalAlpha = P.dark ? 0.5 + 0.5 * Math.abs(amp) : 0.65 + 0.35 * Math.abs(amp);
-        c.strokeStyle = 'rgb(' + Math.round(col[0]) + ',' + Math.round(col[1]) + ',' + Math.round(col[2]) + ')'; c.lineWidth = (narrow ? 1.6 : 1.9) + (P.dark ? 0 : 0.3); c.lineCap = 'round'; c.beginPath();
+        var lw = (narrow ? 1.6 : 1.9) + (P.dark ? 0 : 0.3);
+        c.lineCap = 'round'; c.beginPath();
         c.moveTo(cx - GS, y); c.lineTo(cx + GS, y); if (plus) { c.moveTo(cx, y - GS); c.lineTo(cx, y + GS); }
+        if (!P.dark) { c.strokeStyle = '#fff'; c.lineWidth = lw + (narrow ? 2 : 2.6); c.stroke(); }   // light theme: thin white outline
+        c.strokeStyle = 'rgb(' + Math.round(col[0]) + ',' + Math.round(col[1]) + ',' + Math.round(col[2]) + ')'; c.lineWidth = lw;
         c.stroke(); c.restore();
       }
       sign(amp > 0, yT); sign(amp <= 0, yB);
